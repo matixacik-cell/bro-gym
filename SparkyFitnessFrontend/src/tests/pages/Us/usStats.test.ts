@@ -72,25 +72,43 @@ describe('summarizeWeeks', () => {
 });
 
 describe('liftSeries and mergeSeries', () => {
-  it('matches names case-insensitively and lines both people up by date', () => {
-    const mine = liftSeries(
-      {
-        'incline dumbbell press': [
-          { date: '2026-11-24', maxWeight: 30 },
-          { date: '2026-11-17', maxWeight: 28 },
-          { date: '2026-11-10', maxWeight: 0 },
-        ],
-      },
-      'Incline Dumbbell Press'
-    );
+  const entry = (
+    entry_date: string,
+    sets: { reps: number; weight: number }[],
+    extra: Record<string, string> = {}
+  ) => ({
+    entry_date,
+    exercise_name: 'incline dumbbell press',
+    exercise_category: 'Strength',
+    sets,
+    ...extra,
+  });
+
+  it('plots the heaviest set of each session, back-off sets and ties included', () => {
+    const entries = [
+      entry('2026-11-24T00:00:00.000Z', [
+        { reps: 5, weight: 80 },
+        { reps: 15, weight: 50 },
+      ]),
+      entry('2026-11-17', [{ reps: 6, weight: 80 }]),
+      entry('2026-11-17', [{ reps: 8, weight: 75 }]),
+      entry('2026-11-10', [{ reps: 8, weight: 0 }]),
+      entry('2026-11-26', [{ reps: 8, weight: 100 }], {
+        workout_format: 'emom',
+      }),
+      entry('2026-11-27', [{ reps: 8, weight: 90 }], {
+        exercise_name: 'Leg Press',
+      }),
+    ];
+    const mine = liftSeries(entries, 'Incline Dumbbell Press');
     expect(mine).toEqual([
-      { date: '2026-11-17', maxWeight: 28 },
-      { date: '2026-11-24', maxWeight: 30 },
+      { date: '2026-11-17', maxWeight: 80 },
+      { date: '2026-11-24', maxWeight: 80 },
     ]);
     expect(liftSeries(undefined, 'Leg Press')).toEqual([]);
     expect(mergeSeries(mine, [{ date: '2026-11-24', maxWeight: 27 }])).toEqual([
-      { date: '2026-11-17', me: 28 },
-      { date: '2026-11-24', me: 30, partner: 27 },
+      { date: '2026-11-17', me: 80 },
+      { date: '2026-11-24', me: 80, partner: 27 },
     ]);
   });
 });

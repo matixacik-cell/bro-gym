@@ -30,7 +30,10 @@ export interface UsEntry {
   entry_date?: string | null;
   exercise_category?: string | null;
   exercise_modality?: string | null;
-  sets?: { reps?: number | null }[] | null;
+  exercise_name?: string | null;
+  workout_format?: string | null;
+  sets?:
+    { reps?: number | string | null; weight?: number | string | null }[] | null;
 }
 
 export interface UsProgressPoint {
@@ -46,7 +49,7 @@ export function isStrengthEntry(entry: UsEntry): boolean {
     SET_BASED_MODALITIES.has(entry.exercise_modality)
   )
     return true;
-  return (entry.sets ?? []).some((set) => (set.reps ?? 0) > 0);
+  return (entry.sets ?? []).some((set) => Number(set.reps ?? 0) > 0);
 }
 
 /** Distinct days (YYYY-MM-DD) with at least one strength entry. */
@@ -122,23 +125,26 @@ export function summarizeWeeks(
   return { weekStart, thisWeek, thisWeekDays, streak, weeks };
 }
 
-/** A lift's sessions from the dashboard's per-exercise progression, by name. */
+/** A lift's heaviest set (kg) per session date, from standard-format entries. */
 export function liftSeries(
-  progression: Record<string, readonly UsProgressPoint[]> | undefined,
+  entries: readonly UsEntry[] | undefined,
   lift: string
 ): UsProgressPoint[] {
-  if (!progression) return [];
-  const key = Object.keys(progression).find(
-    (name) => name.trim().toLowerCase() === lift.toLowerCase()
-  );
-  const points = key ? progression[key] : undefined;
-  if (!points) return [];
-  return points
-    .filter((point) => point.maxWeight > 0)
-    .map((point) => ({
-      date: String(point.date).slice(0, 10),
-      maxWeight: point.maxWeight,
-    }))
+  const name = lift.trim().toLowerCase();
+  const best = new Map<string, number>();
+  for (const entry of entries ?? []) {
+    if (!entry.entry_date) continue;
+    if ((entry.workout_format ?? 'standard') !== 'standard') continue;
+    if (entry.exercise_name?.trim().toLowerCase() !== name) continue;
+    const date = String(entry.entry_date).slice(0, 10);
+    for (const set of entry.sets ?? []) {
+      const weight = Number(set.weight ?? 0);
+      if (!Number.isFinite(weight) || weight <= 0) continue;
+      if (weight > (best.get(date) ?? 0)) best.set(date, weight);
+    }
+  }
+  return [...best]
+    .map(([date, maxWeight]) => ({ date, maxWeight }))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 

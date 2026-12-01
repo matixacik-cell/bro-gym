@@ -59,13 +59,11 @@ function usePersonData(userId: string | undefined, today: string) {
   return useMemo(() => {
     const data = query.data;
     const entries = (data?.exerciseEntries ?? []) as unknown as UsEntry[];
-    const progression = data?.prProgressionData as
-      Record<string, UsProgressPoint[]> | undefined;
     return {
       isLoading: query.isLoading,
       isError: query.isError,
       summary: data ? summarizeWeeks(strengthDays(entries), today) : undefined,
-      progression,
+      entries,
     };
   }, [query.data, query.isLoading, query.isError, today]);
 }
@@ -619,10 +617,10 @@ const Us = () => {
             <LiftCard
               key={lift}
               lift={lift}
-              me={{ ...me, series: liftSeries(mine.progression, lift) }}
+              me={{ ...me, series: liftSeries(mine.entries, lift) }}
               partner={
                 partner
-                  ? { ...partner, series: liftSeries(theirs.progression, lift) }
+                  ? { ...partner, series: liftSeries(theirs.entries, lift) }
                   : null
               }
               unit={weightUnit}
