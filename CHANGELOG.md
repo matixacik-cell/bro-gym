@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.14.0](https://github.com/CodeWithCJ/SparkyFitness/compare/v1.13.2...v1.14.0) (2026-12-01)
+
+
+### Features
+
+* blood pressure tracking on web, mobile, sync and the assistant ([#3876](https://github.com/CodeWithCJ/SparkyFitness/issues/3876)) ([6be0bf0](https://github.com/CodeWithCJ/SparkyFitness/commit/6be0bf0c8a32dda64a8bdef8346e2dd395426bf5))
+* **features:** turn mindfulness on or off in Settings → Features ([#3487](https://github.com/CodeWithCJ/SparkyFitness/issues/3487) step 9) ([#3869](https://github.com/CodeWithCJ/SparkyFitness/issues/3869)) ([ccd9581](https://github.com/CodeWithCJ/SparkyFitness/commit/ccd958118d465dc63948667f84637dcb09e589c2))
+* leave a run out of the estimated VO2 max ([#3890](https://github.com/CodeWithCJ/SparkyFitness/issues/3890)) ([f80a2f1](https://github.com/CodeWithCJ/SparkyFitness/commit/f80a2f16c336e553964666ff03da3823562f6c35))
+* **shared:** rate VO2 max by age and sex and estimate a fitness age ([#3889](https://github.com/CodeWithCJ/SparkyFitness/issues/3889)) ([4eab1f3](https://github.com/CodeWithCJ/SparkyFitness/commit/4eab1f3ea10293a1a13ba57cfb6e76438b346527))
+
+
+### Bug Fixes
+
+* **frontend:** show check-in values with their own day in recent measurements ([#3913](https://github.com/CodeWithCJ/SparkyFitness/issues/3913)) ([74e184c](https://github.com/CodeWithCJ/SparkyFitness/commit/74e184ca3ff00e8260e12aeda351eac1eb101e1d))
+* **measurements:** answer 400 for an unknown custom category frequency ([#3907](https://github.com/CodeWithCJ/SparkyFitness/issues/3907)) ([418d012](https://github.com/CodeWithCJ/SparkyFitness/commit/418d01221bb473e3d56cec3859cf58c5fae9cdb4))
+* **mobile:** list every saved unit in the serving picker ([#3914](https://github.com/CodeWithCJ/SparkyFitness/issues/3914)) ([6b5ea10](https://github.com/CodeWithCJ/SparkyFitness/commit/6b5ea108c7bb1dfbab93e25a613371ed01bdb39d))
+* **mobile:** offer the same symptoms as the web and let the app hide them ([#3911](https://github.com/CodeWithCJ/SparkyFitness/issues/3911)) ([3e7e6c1](https://github.com/CodeWithCJ/SparkyFitness/commit/3e7e6c1b8ef2e0843e7d6baa1ee90f80bf156662))
+* **mobile:** read today's date and the time zone through a hook so they don't freeze ([#3903](https://github.com/CodeWithCJ/SparkyFitness/issues/3903)) ([9830a16](https://github.com/CodeWithCJ/SparkyFitness/commit/9830a162130919ad12b6bdea6c0a2ee91a6865b5))
+
+
+### Documentation
+
+* add a VO2 max feature page ([#3909](https://github.com/CodeWithCJ/SparkyFitness/issues/3909)) ([596e945](https://github.com/CodeWithCJ/SparkyFitness/commit/596e9458be0d4e925820f198af782ce9583b2e62))
+
 ## [1.13.2](https://github.com/CodeWithCJ/SparkyFitness/compare/v1.13.1...v1.13.2) (2026-11-30)
 
 
