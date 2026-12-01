@@ -1153,7 +1153,8 @@
     "symptoms": "Symptoms",
     "sparkyFitnessV": "SparkyFitness v{{version}}",
     "labs": "Lab results",
-    "challenges": "Challenges"
+    "challenges": "Challenges",
+    "us": "Us"
   },
   "nutrition": {
     "calories": "Calories",
@@ -12098,5 +12099,37 @@
       "save": "Could not save the reading.",
       "delete": "Could not delete the reading."
     }
+  },
+  "us": {
+    "days": {
+      "mon": "M",
+      "tue": "T",
+      "wed": "W",
+      "thu": "T",
+      "fri": "F",
+      "sat": "S",
+      "sun": "S"
+    },
+    "you": "You",
+    "partner": "Training partner",
+    "loadError": "Workouts could not be loaded. Check that Family Access still allows View Reports.",
+    "workoutsThisWeek": "workouts this week",
+    "daysTrained": "Days trained this week",
+    "weeklyGoal": "Weekly goal",
+    "streakOne": "1 week streak",
+    "streakMany": "{{count}} week streak",
+    "streakRule": "Weeks with {{target}}+ workouts",
+    "lastWeeks": "Last 8 weeks",
+    "weekTitle": "Week of {{date}}: {{days}}",
+    "noSessions": "No sessions logged yet",
+    "ownProfileOnly": "Us shows your own training. Switch back to your profile to see it.",
+    "title": "Us",
+    "subtitle": "This week, {{range}}. Goal: {{target}} workouts each.",
+    "subtitleShort": "Goal: {{target}} workouts a week each.",
+    "logWorkout": "Log a workout",
+    "noPartnerTitle": "Add your training partner",
+    "noPartnerBody": "Ask them to open Settings, Family Access, add your email and tick View Reports. Their workouts show here once they do.",
+    "mainLifts": "Main lifts",
+    "mainLiftsHint": "Heaviest set each session, in {{unit}}"
   }
 }

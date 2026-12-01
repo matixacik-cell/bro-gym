@@ -1,6 +1,6 @@
 # AGENTS.md
 
-*Last updated: 2026-11-29*
+*Last updated: 2026-12-01*
 
 This is the repo-root monorepo guide for SparkyFitness. Use it to choose the right package, understand shared repo-level rules, and find the next guide to read.
 
@@ -11,6 +11,25 @@ This is the repo-root monorepo guide for SparkyFitness. Use it to choose the rig
 - Plus 5 more guides for migrations, data flow, anti-patterns, new features, and planning
 
 Package-level guides win. For work inside a package, follow that package's `AGENTS.md` when present, otherwise its `CLAUDE.md`.
+
+## bro-gym fork
+
+This checkout is **bro-gym**, a private fork of SparkyFitness used by two training partners. The `upstream` remote is push-disabled; never push there. Keep the fork's diff small and in new files so upstream merges stay easy. Everything fork-only is marked `bro-gym fork`:
+
+- `SparkyFitnessFrontend/src/pages/Us/` - the **Us** page (`/us`, owner-only tab after Diary on desktop and in the phone bottom bar). Workouts this week out of 4 (distinct strength days, Monday start), streak (completed weeks with 4+ days; the current week counts once it reaches 4), and six main-lift charts of the heaviest set per session. Data is the existing `GET /api/reports/exercise-dashboard` for you and for the partner, who is whichever `accessibleUsers` entry granted you View Reports; no server change. Maths in `usStats.ts`, tests in `src/tests/pages/Us/`.
+- `scripts/bro-gym/seed-split.mjs` - loads the 4-day Upper/Lower split (16 exercises, 4 presets, a sequential plan) into one account through the public API, and with `--partner-email` grants that partner View Reports only. Re-runnable; works on any server: `BRO_GYM_PASSWORD=... node scripts/bro-gym/seed-split.mjs --url <url> --email <you> [--partner-email <them>] [--signup --name "<name>"]`.
+- `docker/docker-compose.bro-gym.yml` - overlay that builds server and frontend from this source (`docker-compose`, not `docker compose`, on this Mac; the usage line is in the file). Local data lives in gitignored `docker/bro-gym-data/`. Local app: `http://localhost:3484`.
+
+Repo-root `.env` (gitignored, never commit) keys by name: `SPARKY_FITNESS_DB_NAME`, `SPARKY_FITNESS_DB_USER`, `SPARKY_FITNESS_DB_PASSWORD`, `SPARKY_FITNESS_APP_DB_USER`, `SPARKY_FITNESS_APP_DB_PASSWORD`, `SPARKY_FITNESS_API_ENCRYPTION_KEY`, `BETTER_AUTH_SECRET`, `SPARKY_FITNESS_FRONTEND_PORT`, `SPARKY_FITNESS_FRONTEND_URL`, `DB_PATH`, `SERVER_BACKUP_PATH`, `SERVER_UPLOADS_PATH` (paths relative to `docker/`), `NODE_ENV`, `TZ`, `SPARKY_FITNESS_LOG_LEVEL`, `SPARKY_FITNESS_DISABLE_SIGNUP`, `SPARKY_FITNESS_EXTRA_TRUSTED_ORIGINS`. No AI keys.
+
+Gotchas:
+
+- Frontend work without rebuilding images: run Vite on the host against the running containers with `VITE_BACKEND_HOST='127.0.0.1:3484#' pnpm exec vite --port 3485` from `SparkyFitnessFrontend/` (Vite appends `:3010`, the `#` drops it; `127.0.0.1` avoids an IPv6 `localhost` miss), and keep `http://localhost:3485` in `SPARKY_FITNESS_EXTRA_TRUSTED_ORIGINS` or sign-in is refused.
+- Workout plan `session_index` is 1-based; 0 is stored as null and merges with session 1 in the player.
+- Preset, exercise and plan lists include the partner's shared items; match on `user_id` before editing, or the server answers 403.
+- Sign-in is rate limited (429); scripts that sign in repeatedly must wait and retry.
+- `pnpm install` runs husky, which sets `core.hooksPath` in the shared git config; unset it if hooks misbehave in another worktree.
+- The first account to sign up becomes admin.
 
 ## Scope
 
@@ -176,3 +195,10 @@ npx expo prebuild --clean
 pnpm dev
 pnpm run build
 ```
+
+## Maintaining this file
+
+Keep this file for knowledge useful to almost every future agent session in this project.
+Do not repeat what the codebase already shows; point to the authoritative file or command instead.
+Prefer rewriting or pruning existing entries over appending new ones.
+When updating this file, preserve this bar for all agents and keep entries concise.

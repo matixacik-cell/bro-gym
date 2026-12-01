@@ -80,3 +80,7 @@ dossier sans titre/
 
 # Local MCP server config (contains bearer tokens)
 .mcp.json
+
+# bro-gym fork: local data, screenshots
+docker/bro-gym-data/
+.shots/
