@@ -317,7 +317,7 @@ const WorkoutPlaybackSetRow = ({
               />
 
               <div
-                className="col-span-1 w-full sm:col-start-4"
+                className="col-span-3 w-full sm:col-start-4 sm:col-span-1"
                 onClick={(event) => event.stopPropagation()}
               >
                 <UnitInput
@@ -343,7 +343,7 @@ const WorkoutPlaybackSetRow = ({
           <Button
             type="button"
             variant="outline"
-            className="col-span-1 w-full min-w-0 justify-center px-2 text-xs tabular-nums sm:col-start-5 sm:col-span-1"
+            className="col-span-2 w-full min-w-0 justify-center px-2 text-xs tabular-nums sm:col-start-5 sm:col-span-1"
             aria-label={t(
               'diary.workoutPlaybackSetRow.editRestForSet',
               'Edit rest for set {{setNumber}}',
@@ -358,7 +358,7 @@ const WorkoutPlaybackSetRow = ({
             {formatRestChip(restTime)}
           </Button>
 
-          <div className="col-span-1 flex items-center justify-end gap-1 sm:col-start-6 sm:col-span-1 sm:justify-center">
+          <div className="col-span-2 flex items-center justify-end gap-1 sm:col-start-6 sm:col-span-1 sm:justify-center">
             {canCalculatePlates && !isTimedExercise && (
               <Button
                 type="button"
