@@ -1,0 +1,11 @@
+# bro-gym fork: HTTPS front door. Caddy gets and renews the Let's Encrypt
+# certificate for BRO_DOMAIN by itself, then hands every request to the
+# frontend container (its nginx serves the app and forwards /api to the server).
+{
+	email {$ACME_EMAIL}
+}
+
+{$BRO_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy sparkyfitness-frontend:80
+}
