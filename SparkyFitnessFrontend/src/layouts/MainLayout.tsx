@@ -21,6 +21,7 @@ import {
   BookOpen, // Used for the docs link
   Languages, // Used for the translation link
   HeartPulse, // Used for the delegate-only Symptoms page
+  Users, // bro-gym fork: the Us page
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
@@ -229,6 +230,8 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     if (!isActingOnBehalf) {
       tabs.push(
         { value: '/', label: t('nav.diary'), icon: Home },
+        // bro-gym fork: the two-person Us page.
+        { value: '/us', label: t('nav.us', 'Us'), icon: Users },
         ...moduleTabs.map((tab) => ({
           value: tab.path,
           label: tab.label,
@@ -300,6 +303,8 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     // (see addCompItems), not the bottom bar, to keep the bar uncluttered.
     if (!isActingOnBehalf) {
       mobileTabs.push({ value: '/', label: t('nav.diary'), icon: Home });
+      // bro-gym fork: the two-person Us page.
+      mobileTabs.push({ value: '/us', label: t('nav.us', 'Us'), icon: Users });
       if (!hiddenWebTabs.has('reports')) {
         mobileTabs.push({
           value: '/reports',

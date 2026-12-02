@@ -1,6 +1,6 @@
 # AGENTS.md
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 SparkyFitness Frontend is the React web app for the SparkyFitness monorepo. Use this file as the primary guide for work inside `SparkyFitnessFrontend/`.
 
@@ -59,6 +59,7 @@ Features are organized by domain, and the same domain folder name appears in `sr
 - `src/main.tsx` - app bootstrap; creates the shared `QueryClient` with global `QueryCache`/`MutationCache` handlers that render toasts from query/mutation `meta` (`errorTitle`, `errorMessage`, `successMessage`).
 - `src/App.tsx` - route registry via `createBrowserRouter`, plus `PrivateRoute` and `PermissionRoute` wrappers (permission-gated areas include `reports` and `admin`).
 - `src/pages/<Domain>/` - route screens by domain.
+- `src/pages/Us/` (bro-gym fork) - the two-person `/us` page; see the repo-root `AGENTS.md` "bro-gym fork" section.
 - Remote MCP OAuth UI: `src/pages/Admin/AuthenticationSettings.tsx` owns the admin feature switch, HTTPS availability warning, full-access warning, and redirect URI allowlist; `src/pages/Auth/OAuthConsent.tsx` shows the client/scopes/redirect before approval; `src/pages/Settings/OAuthClientSettings.tsx` lists and revokes connected applications; API/query code is in `src/api/Auth/oauth.ts` and `src/hooks/Auth/useOAuth.ts`
 - `src/pages/Reports/Compare/` - the Reports > Compare tab (`CompareReport` is the root, mounted by `Reports.tsx` outside its loading gate), with its data from `src/hooks/Reports/useCompare.ts` and `src/api/Reports/compareApi.ts`.
 - Lab results: `/labs` (desktop tab and Add menu, owner only; an optional feature, so the tab and menu entry leave while it is off in Settings > Features and `FeatureRoute` in `App.tsx` shows a turn-on notice there instead) is `src/pages/Labs/Labs.tsx`: the marker list (`buildLabMarkers`), a marker's chart (`LabMarkerChart`; results in another unit are not plotted) and history, `LabResultDialog` (add and edit; the unit and range start from the marker's latest result, else the preset, and a prefilled range is dropped when its unit is changed) and `LabImportDialog` (a PDF or photo up to 14 MB, `planLabImport` builds the review rows, saved by one `POST /api/v2/lab-results/imports`). Hooks are in `src/hooks/Labs/useLabResults.ts` over `src/api/Labs/labResultsApi.ts`, and every write invalidates `labKeys.all`. Marker names come from `labs.markers.<key>`, never stored text. The range, unit, status and import-planning helpers are shared with mobile in `@workspace/shared` (`utils/labResults.ts`, `utils/labReportImport.ts`); only number formatting (`pages/Labs/labFormat.ts`) is local.
@@ -167,3 +168,10 @@ When searching, ignore `node_modules/`, `dist/`, and every locale except `public
 - For work inside `SparkyFitnessFrontend/`, this file wins over repo-root guidance on package-specific details.
 - If a task spans packages, combine this guide with the other affected package guides.
 - If you add a new domain folder, route family, or cross-cutting convention, update the Domain list, Source Map, and Quick Routing sections of this file in the same change.
+
+## Maintaining this file
+
+Keep this file for knowledge useful to almost every future agent session in this project.
+Do not repeat what the codebase already shows; point to the authoritative file or command instead.
+Prefer rewriting or pruning existing entries over appending new ones.
+When updating this file, preserve this bar for all agents and keep entries concise.

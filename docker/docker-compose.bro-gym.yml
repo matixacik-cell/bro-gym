@@ -1,0 +1,28 @@
+# bro-gym fork: build the server and frontend from this repo's source instead
+# of pulling the published images, so the fork's own pages (the Us page) ship.
+# Layered on top of the upstream file so upstream changes keep flowing in:
+#
+#   docker-compose -p bro-gym --env-file .env \
+#     -f docker/docker-compose.prod.yml -f docker/docker-compose.bro-gym.yml \
+#     up -d --build
+#
+# The Dockerfiles need BuildKit (buildx). Without a system buildx, put the
+# plugin in docker/bro-gym-data/docker-config/cli-plugins/ and prefix the
+# command with DOCKER_CONFIG=docker/bro-gym-data/docker-config.
+#
+# Run from the repo root. See the "bro-gym fork" section in AGENTS.md.
+services:
+  sparkyfitness-db:
+    container_name: bro-gym-db
+
+  sparkyfitness-server:
+    image: bro-gym-server:local
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+
+  sparkyfitness-frontend:
+    image: bro-gym-frontend:local
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend

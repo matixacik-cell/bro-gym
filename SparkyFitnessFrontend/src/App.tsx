@@ -66,6 +66,8 @@ const FoodDatabaseManager = lazyWithChunkRecovery(
 );
 const Reports = lazyWithChunkRecovery(() => import('./pages/Reports/Reports'));
 const Labs = lazyWithChunkRecovery(() => import('./pages/Labs/Labs'));
+// bro-gym fork: the two-person Us page.
+const Us = lazyWithChunkRecovery(() => import('./pages/Us/Us'));
 const Challenges = lazyWithChunkRecovery(
   () => import('./pages/Challenges/Challenges')
 );
@@ -473,6 +475,12 @@ const router = createBrowserRouter([
                 <Labs />
               </FeatureRoute>
             ),
+            ErrorBoundary: RouteErrorBoundary,
+          },
+          {
+            // bro-gym fork
+            path: 'us',
+            Component: Us,
             ErrorBoundary: RouteErrorBoundary,
           },
           {
