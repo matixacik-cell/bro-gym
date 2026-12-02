@@ -9,6 +9,8 @@
 # themselves when the new server starts, the way upstream SparkyFitness does it.
 set -euo pipefail
 cd "$(dirname "$0")"
+# Override only for testing, e.g. COMPOSE="docker-compose -p brogym-test".
+COMPOSE="${COMPOSE:-docker compose}"
 
 BRANCH="${BRANCH:-main}"
 
@@ -27,14 +29,14 @@ if [ "$before" = "$after" ] && [ "${FORCE:-}" != "1" ]; then
 fi
 
 echo "3/4 Building new images (the app stays up meanwhile)..."
-docker compose build --pull
+$COMPOSE build --pull
 
 echo "4/4 Restarting on the new version..."
-docker compose up -d --remove-orphans --wait --wait-timeout 300
+$COMPOSE up -d --remove-orphans --wait --wait-timeout 300
 
 # Old image layers pile up on every update; drop the unused ones.
 docker image prune -f >/dev/null
 docker builder prune -f --filter until=168h >/dev/null || true
 
 echo "Updated $before -> $after"
-docker compose ps
+$COMPOSE ps

@@ -10,7 +10,10 @@
 # Restore one with ./restore.sh backups/<file>.dump
 set -euo pipefail
 cd "$(dirname "$0")"
+# Override only for testing, e.g. COMPOSE="docker-compose -p brogym-test".
+COMPOSE="${COMPOSE:-docker compose}"
 
+umask 077 # backups hold everyone's data: owner-only files
 KEEP_DAYS="${KEEP_DAYS:-14}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 mkdir -p backups
@@ -19,7 +22,7 @@ chmod 700 backups
 dump="backups/brogym-${STAMP}.dump"
 # pg_dump runs inside the database container with its own user and database
 # name, so no password ever leaves the container. -Fc = compressed custom format.
-docker compose exec -T sparkyfitness-db \
+$COMPOSE exec -T sparkyfitness-db \
   sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' >"${dump}.part"
 # A dump that is empty or cut short must never replace a good one.
 if [ ! -s "${dump}.part" ]; then

@@ -8,6 +8,8 @@
 # with the SAME .env as the old server, so the database users exist, then run this.
 set -euo pipefail
 cd "$(dirname "$0")"
+# Override only for testing, e.g. COMPOSE="docker-compose -p brogym-test".
+COMPOSE="${COMPOSE:-docker compose}"
 
 DUMP="${1:-}"
 if [ -z "$DUMP" ] || [ ! -s "$DUMP" ]; then
@@ -21,11 +23,11 @@ if [ "${YES:-}" != "1" ]; then
 fi
 
 echo "Stopping the app so nothing writes while restoring..."
-docker compose stop sparkyfitness-frontend sparkyfitness-server
+$COMPOSE stop sparkyfitness-frontend sparkyfitness-server
 
 echo "Restoring $DUMP ..."
 # --clean --if-exists drops each object before re-creating it from the dump.
-docker compose exec -T sparkyfitness-db \
+$COMPOSE exec -T sparkyfitness-db \
   sh -c 'pg_restore --clean --if-exists --single-transaction -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <"$DUMP"
 
 uploads="${DUMP%.dump}-uploads.tar.gz"
@@ -36,5 +38,5 @@ if [ -f "$uploads" ]; then
 fi
 
 echo "Starting the app again (it re-checks migrations on start)..."
-docker compose up -d --wait sparkyfitness-server sparkyfitness-frontend
+$COMPOSE up -d --wait sparkyfitness-server sparkyfitness-frontend
 echo "Restore done."
