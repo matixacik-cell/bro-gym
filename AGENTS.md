@@ -21,6 +21,22 @@ This checkout is **bro-gym**, a private fork of SparkyFitness used by two traini
 - `docker/docker-compose.bro-gym.yml` - overlay that builds server and frontend from this source (`docker-compose`, not `docker compose`, on this Mac; the usage line is in the file). Local data lives in gitignored `docker/bro-gym-data/`. Local app: `http://localhost:3484`.
 - `bro-deploy/` - self-contained server kit (build from source + Postgres + Caddy HTTPS, `make-env.sh`, `update.sh`, `backup.sh`/`restore.sh`); its `README.md` is the runbook. Scripts honour `COMPOSE="docker-compose -p <test-project> ..."` for local tests.
 
+### Deploy (when the user says "deploy", "update", "backup" or "restore")
+
+For an agent running ON the server. Commands come from `bro-deploy/README.md`; if this list and the README disagree, the README wins. Run everything from `bro-deploy/`.
+
+- **First deploy**
+  1. Check `docker compose version`. Missing? Ask first, then install with README step 2 (`curl -fsSL https://get.docker.com | sudo sh`, `sudo usermod -aG docker "$USER"`, log out and in). Add swap (step 2) if RAM is under 4 GB.
+  2. Ask the user for the domain (e.g. `gym.broboard.app`), the email for Let's Encrypt and the time zone. Remind them the domain's DNS A record must point at this server's public IP and ports 80/443 must be open (ufw line in step 2, plus any provider firewall).
+  3. If `.env` is missing: `./make-env.sh <domain> <email> <timezone>`. If it exists, keep it (it holds the database passwords). Tell the user to save `.env` in a password manager.
+  4. `docker compose up -d --build` (10 to 20 min), then repeat `docker compose ps` until all four are `Up` and the app ones `healthy`.
+  5. Verify `curl -sSI https://<domain>` answers 200 with a valid certificate. If not: `docker compose logs caddy` (usually DNS or firewall).
+- **Accounts and split (steps 6 and 7)**: the user and the partner sign up on the website (first sign-up = admin). Then set `SPARKY_FITNESS_DISABLE_SIGNUP=true` in `.env` and `docker compose up -d`. Ask for the emails; have the user type the password themselves with the `read -rs` line in step 7, then run the `docker run ... seed-split.mjs --url https://<domain> --email <them> --partner-email <partner>` command exactly as written. Each person runs it once for their own account; on `429`, wait a minute and retry.
+- **update**: `./update.sh` (backs up first, then pulls, builds and swaps).
+- **backup**: `./backup.sh` (into `backups/`, keeps 14 days). Offer the nightly cron line from step 8 (`15 3 * * * .../bro-deploy/backup.sh >> .../backups/backup.log 2>&1`, with their real home path).
+- **restore**: `./restore.sh backups/<file>.dump` replaces all data; confirm with the user before running it.
+- **Safety**: never commit or upload `.env` and never print a secret in full; never push to `upstream`; ask before anything destructive (restore, `docker compose down -v`, deleting `data/` or `backups/`).
+
 Repo-root `.env` (gitignored, never commit) keys by name: `SPARKY_FITNESS_DB_NAME`, `SPARKY_FITNESS_DB_USER`, `SPARKY_FITNESS_DB_PASSWORD`, `SPARKY_FITNESS_APP_DB_USER`, `SPARKY_FITNESS_APP_DB_PASSWORD`, `SPARKY_FITNESS_API_ENCRYPTION_KEY`, `BETTER_AUTH_SECRET`, `SPARKY_FITNESS_FRONTEND_PORT`, `SPARKY_FITNESS_FRONTEND_URL`, `DB_PATH`, `SERVER_BACKUP_PATH`, `SERVER_UPLOADS_PATH` (paths relative to `docker/`), `NODE_ENV`, `TZ`, `SPARKY_FITNESS_LOG_LEVEL`, `SPARKY_FITNESS_DISABLE_SIGNUP`, `SPARKY_FITNESS_EXTRA_TRUSTED_ORIGINS`. No AI keys.
 
 Gotchas:
